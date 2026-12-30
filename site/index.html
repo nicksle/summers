@@ -431,7 +431,7 @@ uniform vec4 rings[8];               // splashes: x, y, radius, strength
 uniform sampler2D deck;              // the springboard and the floats
 uniform sampler2D logo, sunmap;      // the logo's stencil, and where the sunlight lands
 /* the chosen look */
-const float DEN=1.1387, TILE=.39, DEEP_=.16, LIGHT_=.32, GLINT=.5, DARK=.9;
+const float DEN=1.1387, TILE=.34, DEEP_=.16, LIGHT_=.32, GLINT=.5, DARK=.9;
 const vec3 POOL=vec3(0.,.867,1.), LIGHT=vec3(.482,.933,1.), TOWEL=vec3(1.,.992,.941), DEEP=vec3(0.,.74,.93);
 
 float bayer2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
@@ -634,6 +634,13 @@ function draw() {
   for (const [k, v] of Object.entries({t: clock, px: PX, drop: drop + (Math.min(L.hx, L.hy) * .08 * s - drop) * soft((p - .34) / .1), fill, Z, far, s, cope: L.cope})) gl.uniform1f(u[k], v);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
+/* The same yellow looks paler beside bright water, so the letters warm up a little as it arrives.
+   WARM 0 keeps the brand yellow. The preloader card and the deck always use the brand yellow. */
+const WARM = .56, words = document.querySelectorAll('[data-k=word]');
+function tint() {
+  const k = WARM * fill, v = k ? `rgb(${[[255, 255], [244, 222], [95, 15]].map(([a, b]) => Math.round(a + (b - a) * k))})` : '';
+  for (const g of words) if (g.style.fill !== v) g.style.fill = v;
+}
 let seenW = 0, seenH = 0, seenP = 0;
 function tick(n) {
   requestAnimationFrame(tick);
@@ -642,6 +649,7 @@ function tick(n) {
   const want = summers.popped() > 0 ? 1 : 0, was = fill;
   fill = still.matches ? want : Math.max(0, Math.min(1, fill + Math.sign(want - fill) * dt * 1.1)); if (Math.abs(want - fill) < .02) fill = want;
   if (!fill && !was) return;
+  tint();
   if (still.matches && fill === was && seenW === innerWidth && seenH === innerHeight && seenP === summers.ride.p) return;   // reduced motion: one still frame
   seenP = summers.ride.p; seenW = innerWidth; seenH = innerHeight;
   if (!still.matches) clock += dt * SPEED;
