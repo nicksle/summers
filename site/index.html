@@ -45,7 +45,7 @@ html.away{cursor:auto}.away :is(a[href],button){cursor:pointer}      /* the key 
 /* While html has .intro the page is only the logo; removing it brings the site in around it. */
 .intro{overflow:hidden;scrollbar-gutter:stable}
 .ride{height:400svh}.flat .ride{height:auto}.flat .hero{overflow:hidden}          /* how far you scroll for the whole move; without WebGL there is no pool to show */
-.hero{position:sticky;top:0;height:100svh;padding-top:var(--head);min-height:360px;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow-x:clip}
+.hero{touch-action:manipulation;position:sticky;top:0;height:100svh;padding-top:var(--head);min-height:360px;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow-x:clip}
 .foot .go{display:flex;gap:10px}#down{width:48px;padding:0}.flat #down{display:none}
 /* the events, on the deck beside the pool (below it on phones) */
 #events{position:absolute;left:55%;right:5vw;top:var(--head);bottom:98px;display:flex;flex-direction:column;justify-content:center;visibility:hidden}
@@ -688,12 +688,16 @@ const wedges = (g, r, cs, n) => { for (let i = 0; i < n; i++) { g.fillStyle = cs
 const ring = g => { for (let i = 0; i < 8; i++) { g.strokeStyle = i % 2 ? INK.towel : INK.pink; g.lineWidth = .25; g.beginPath(); g.arc(0, 0, .375, i * Math.PI / 4, (i + 1) * Math.PI / 4); g.stroke() } };
 const lilo = g => { block(g, INK.sun, -.25, -.5, .5, 1, .09); for (let i = 0; i < 4; i++) block(g, INK.gold, -.25, -.2 + i * .17, .5, .06, 0); block(g, INK.towel, -.18, -.44, .36, .15, .05) };
 const ball = g => wedges(g, .5, [INK.pink, INK.towel, INK.sun], 6);
+/* The floats can be pushed. home is where each one drifts, as a share of the pool; size and rad are
+   in the same unit as below; heavier ones move less. x, y, a are how far it has been pushed. */
+const FLOATS = [{home: [.06, -.56], rad: .58, mass: 1, draw: ring}, {home: [.52, .02], rad: .7, mass: 1.7, draw: lilo}, {home: [.2, .66], rad: .36, mass: .6, draw: ball}].map(f => ({...f, x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0}));
 function things(L, W, p, t) {                             // [x, y, angle, size, drawing]
   const {hx, hy} = L, u = Math.min(hx, hy) * .4, k = soft((p - .38) / .12), bob = (a, b) => Math.sin(t * a + b), list = [];
+  const [tube, bed, toy] = FLOATS, on = (f, x, y, a, size) => [hx * f.home[0] + f.x + x * u, hy * f.home[1] + f.y + y * u, a + f.a, size * u * k, f.draw];
   if (k > .02) list.push(
-    [hx * .06 + bob(.6, 1) * u * .1, -hy * .56 + bob(.45, 0) * u * .1, t * .08, u * k, ring],
-    [hx * .52 + bob(.5, 3) * u * .09, hy * .02 + bob(.4, 2) * u * .12, .55 + bob(.3, 1) * .14, u * 1.25 * k, lilo],
-    [hx * .2 + bob(.7, 4) * u * .14, hy * .66 + bob(.55, 1) * u * .12, bob(.25, 0) * .8, u * .5 * k, ball]);
+    on(tube, bob(.6, 1) * .1, bob(.45, 0) * .1, t * .08, 1),
+    on(bed, bob(.5, 3) * .09, bob(.4, 2) * .12, .55 + bob(.3, 1) * .14, 1.25),
+    on(toy, bob(.7, 4) * .14, bob(.55, 1) * .12, bob(.25, 0) * .8, .5));
   const from = -(W / 2 + L.cx) - 24, tip = -hx + u * 1.15, w = u * .36;                      // the springboard comes in from off screen
   if (k > .02) list.push([(tip - from) * (k - 1), hy * .46, 0, 1, g => { block(g, INK.towel, from, -w / 2, tip - from, w, w * .16); block(g, INK.stone, from, w * .32, tip - from - w * .1, w * .18, 0); block(g, INK.pink, tip - w * .8, -w / 2, w * .36, w, 0) }]);
   return list;
@@ -703,6 +707,43 @@ function things(L, W, p, t) {                             // [x, y, angle, size,
 const rings = [], packed = new Float32Array(32);
 const splash = (x, y, r) => { if (still.matches) return; const b = cv.getBoundingClientRect(); rings.push({x: (x - b.left - cv.width * PX / 2) * Z, y: (y - b.top - cv.height * PX / 2) * Z, r, a: 0}); if (rings.length > 8) rings.shift() };
 summers.ride.plop = splash;
+const reach = k => k.v ? k.r + k.v * k.a : k.r + 105 * Math.sqrt(k.a), LIFE = 1.5, life = k => k.v ? 1.9 : LIFE;
+
+/* ---- click the water in the pool view: a ripple spreads, and pushes each float when it gets there ---- */
+let pool = null;                                          // the latest plan(), and the size of the view
+const wall = (x, y, r) => {                                // how far outside the water a float of radius r is, and which way is out
+  const R = Math.max(1, Math.min(pool.hx, pool.hy) * .27 - r), hx = pool.hx - r - R, hy = pool.hy - r - R, qx = Math.abs(x) - hx, qy = Math.abs(y) - hy, ox = Math.max(qx, 0), oy = Math.max(qy, 0), l = Math.hypot(ox, oy);
+  const d = l + Math.min(Math.max(qx, qy), 0) - R, sx = Math.sign(x) || 1, sy = Math.sign(y) || 1;
+  return l ? [d, sx * ox / l, sy * oy / l] : qx > qy ? [d, sx, 0] : [d, 0, sy];
+};
+cv.parentElement.addEventListener('click', e => {
+  if (!pool || still.matches || summers.ride.p < .93 || e.target.closest('button, a, #events, #player')) return;
+  const b = cv.getBoundingClientRect(), x = e.clientX - b.left - pool.W / 2 - pool.cx, y = e.clientY - b.top - pool.H / 2 - pool.cy;
+  if (wall(x, y, 0)[0] > 0) return;                        // only the water, not the deck
+  if (rings.length > 7) rings.shift();
+  rings.push({x: x * Z, y: y * Z, r: 0, a: 0, v: Math.max(pool.hx, pool.hy) * 1.05 * Z, hit: new Set()});
+});
+const PUSH = .7, HOME = .2;                               // how hard a ripple shoves, and how strongly the floats are drawn back (lower is slower)
+function float(dt) {                                       // returns true while anything is still moving
+  const u = Math.min(pool.hx, pool.hy) * .4, at = f => [pool.hx * f.home[0] + f.x, pool.hy * f.home[1] + f.y];
+  for (const k of rings) if (k.v) for (const f of FLOATS) {
+    const [x, y] = at(f), dx = x - k.x / Z, dy = y - k.y / Z, d = Math.hypot(dx, dy); if (k.hit.has(f) || reach(k) / Z < d - f.rad * u * .6) continue;
+    k.hit.add(f); const push = u * PUSH * Math.max(.12, 1 - k.a / life(k)) / f.mass, nx = d > 1 ? dx / d : 0, ny = d > 1 ? dy / d : -1;
+    f.vx += nx * push; f.vy += ny * push; f.va += (nx * .6 - ny * .8) * 2.6 * (push / u / 3.4);
+  }
+  for (const f of FLOATS) {
+    f.vx += -f.x * HOME * dt; f.vy += -f.y * HOME * dt; f.va += -Math.sin(f.a) * HOME * .7 * dt;      // a slow drift home, and round to the angle it likes
+    const drag = Math.exp(-1.35 * dt); f.vx *= drag; f.vy *= drag; f.va *= drag; f.x += f.vx * dt; f.y += f.vy * dt; f.a += f.va * dt;
+    const [d, nx, ny] = wall(...at(f), f.rad * u); if (d > 0) { f.x -= nx * d; f.y -= ny * d; const v = f.vx * nx + f.vy * ny; if (v > 0) { f.vx -= 1.5 * v * nx; f.vy -= 1.5 * v * ny; f.va *= -.6 } }
+  }
+  FLOATS.forEach((f, i) => FLOATS.slice(i + 1).forEach(g => {                             // floats nudge each other instead of overlapping
+    const [ax, ay] = at(f), [bx, by] = at(g), dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1, gap = (f.rad + g.rad) * u - d; if (gap <= 0) return;
+    const nx = dx / d, ny = dy / d, m = f.mass + g.mass, v = (f.vx - g.vx) * nx + (f.vy - g.vy) * ny;
+    f.x -= nx * gap * g.mass / m; f.y -= ny * gap * g.mass / m; g.x += nx * gap * f.mass / m; g.y += ny * gap * f.mass / m;
+    if (v > 0) { f.vx -= 1.4 * v * nx * g.mass / m; f.vy -= 1.4 * v * ny * g.mass / m; g.vx += 1.4 * v * nx * f.mass / m; g.vy += 1.4 * v * ny * f.mass / m }
+  }));
+  return rings.some(k => k.v) || FLOATS.some(f => Math.hypot(f.vx, f.vy) > 6);
+}
 
 let clock = 26, last = 0, fill = 0, Z = 1, sceneTex;
 function draw() {
@@ -710,7 +751,7 @@ function draw() {
   if (cv.width !== cols || cv.height !== rows) { cv.width = cols; cv.height = rows; cv.style.width = cols * PX + 'px'; cv.style.height = rows * PX + 'px' }
   const size = stamp(cols, rows, PX), up = Math.min(1, Math.max(0, summers.popped() / .8));
   const drop = (.35 + 1.6 * DISTANCE) * Math.max(7, size * .016) * up * up * (3 - 2 * up);   // the logo lifts off the water as he pops up
-  const p = summers.ride.p, W = cols * PX, H = rows * PX, L = plan(W, H), far = pull(p); Z = L.FAR ** far;
+  const p = summers.ride.p, W = cols * PX, H = rows * PX, L = pool = {...plan(W, H), W, H}, far = pull(p); Z = L.FAR ** far;
   const s = L.FAR / Z, cx = W / 2 + L.cx * far, cy = H / 2 - L.cy * far;                       // cy counts up from the bottom, like the shader
   if (far > 0) {                                          // once for the picture, once into the shadow stencil
     if (scene.width !== cols || scene.height !== rows) { scene.width = cols; scene.height = rows }
@@ -724,7 +765,7 @@ function draw() {
     gl.activeTexture(gl.TEXTURE0);
   }
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pad);
-  packed.fill(0); rings.forEach((k, i) => packed.set([(k.x / Z + cx) / PX, (cy - k.y / Z) / PX, (k.r + 105 * Math.sqrt(k.a)) / Z / PX, Math.max(0, 1 - k.a / 1.5)], i * 4));
+  packed.fill(0); rings.forEach((k, i) => packed.set([(k.x / Z + cx) / PX, (cy - k.y / Z) / PX, reach(k) / Z / PX, Math.max(0, 1 - k.a / life(k))], i * 4));
   rays(cols, rows, clock, Z, cx, cy);
   gl.viewport(0, 0, cols, rows); gl.uniform2f(u.res, cols, rows); gl.uniform1i(u.logo, 0); gl.uniform1i(u.sunmap, 1); gl.uniform2f(u.ctr, cx, cy); gl.uniform1i(u.deck, 2);
   gl.uniform2f(u.half_, L.hx, L.hy); gl.uniform2f(u.mid, W / 2, H / 2); gl.uniform4fv(u.rings, packed);
@@ -738,10 +779,10 @@ function tint() {
   const k = WARM * fill, v = k ? `rgb(${[[255, 255], [244, 222], [95, 15]].map(([a, b]) => Math.round(a + (b - a) * k))})` : '';
   for (const g of words) if (g.style.fill !== v) g.style.fill = v;
 }
-let seenW = 0, seenH = 0, seenP = 0;
+let seenW = 0, seenH = 0, seenP = 0, lively = false;
 function tick(n) {
   requestAnimationFrame(tick);
-  if (n - last < (summers.ride.moving ? 12 : 40)) return;                            // 24 steps a second suits the pixels
+  if (n - last < (summers.ride.moving || lively ? 12 : 40)) return;                            // 24 steps a second suits the pixels
   const dt = Math.min(.1, (n - last) / 1000); last = n;
   const want = summers.popped() > 0 ? 1 : 0, was = fill;
   fill = still.matches ? want : Math.max(0, Math.min(1, fill + Math.sign(want - fill) * dt * 1.1)); if (Math.abs(want - fill) < .02) fill = want;
@@ -750,9 +791,11 @@ function tick(n) {
   if (still.matches && fill === was && seenW === innerWidth && seenH === innerHeight && seenP === summers.ride.p) return;   // reduced motion: one still frame
   seenP = summers.ride.p; seenW = innerWidth; seenH = innerHeight;
   if (!still.matches) clock += dt * SPEED;
-  for (const k of rings) k.a += dt; while (rings[0]?.a > 1.5) rings.shift();
+  for (const k of rings) k.a += dt; for (let i = rings.length; i--;) if (rings[i].a > life(rings[i])) rings.splice(i, 1);
+  lively = pool && !still.matches ? float(dt) : false;
   draw();
 }
+summers.floats = FLOATS;
 if (gl) requestAnimationFrame(tick); else document.documentElement.classList.add('flat');                    // without WebGL the page simply stays flat cyan
 }
 </script>
