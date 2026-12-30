@@ -129,10 +129,19 @@ const tf = (el, v) => el.setAttribute('transform', v);
 const LOGOS = {
   wide: {W: 2980, H: 560, CARD: [383, 0, 903, 560], NX: 565, S: 1, VW: 1480, VH: 640, Z1: .4765, LIFT: -80, RISE: 62, CL: 106, DUCK: 585, TUCK: .9, ROOT: 450, EYE: -166, LAG: 0, GROW: .85, LEG: .62, SPEED: 1.2, SWAY: [9, 21, 2]},
   tall: {W: 1725, H: 1228, CARD: [593, 0, 1193, 640], NX: 755, S: 1.7, VW: 990, VH: 960, Z1: .55, LIFT: -190, RISE: 84, CL: 156, DUCK: 634, TUCK: .6, ROOT: 560, EYE: -144, LAG: .2, GROW: .95, LEG: .72, SPEED: 1.3, SWAY: [7, 17, 2]}};
-const LEAN = [-2.6, -2.6, -1.6, -.2, 1.2, 2.4, 3.2, 3.6];
+const DEEP = 3;
+const LEAN = [0, 0, 0, -2.6, -2.6, -1.6, -.2, 1.2, 2.4, 3.2, 3.6];
 for (const [name, c] of Object.entries(LOGOS)) {
   const svg = document.querySelector('.logo.' + name), all = q => [...svg.querySelectorAll(q)];
   c.svg = svg; c.el = {}; for (const e of all('[data-k]')) c.el[e.dataset.k] = e;
+  /* his neck starts bending DEEP joints below the top edge of the U, so it is already leaning as it comes out */
+  const seat0 = Number(svg.querySelector('.u').parentNode.getAttribute('transform').match(/ ([\d.]+)\)/)[1]);
+  const first = svg.querySelector('.u'), bone = first.firstElementChild, len = -Number(bone.getAttribute('d').split('V')[1]);
+  for (let i = 0; i < DEEP; i++) {
+    const seat = svg.querySelector('.u').parentNode, g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), rest = g.cloneNode();
+    g.setAttribute('class', 'u'); rest.setAttribute('transform', `translate(0 ${-len})`); rest.append(...seat.childNodes); g.append(bone.cloneNode(), rest); seat.append(g);
+  }
+  first.closest('[data-k=bird]').firstElementChild.setAttribute('transform', `translate(0 ${seat0 + DEEP * len})`); c.CL += DEEP * len;
   c.up = all('.u'); c.dn = all('.d');
   /* one path per letter, so each can leave on its own (a hole stays with the letter around it) */
   const bits = [...c.el.word.querySelectorAll('path')].flatMap(e => e.getAttribute('d').match(/M[^M]+/g)).map(d => { return {d} });
@@ -169,7 +178,7 @@ function groove(t) {
 /* He watches the cursor while it is in the water above the letters. Left alone for a few
    seconds, or when it goes below, he returns to his pose. The neck leans, the head aims,
    and he turns around when the cursor is behind him. */
-const CURL = [0, .03, .08, .12, .15, .16, .16, .14];      // how the head's tilt is shared along the neck: it curves, never kinks
+const CURL = [0, 0, .04, .08, .11, .13, .13, .12, .1, .08, .05];      // how the head's tilt is shared along the neck: it curves, never kinks
 const look = {x: 0, y: 0, at: -1e9, side: 1, t: 0, neck: [0, 0], head: [0, 0], turn: [1, 0]};
 const ease2 = (v, to, w, dt) => { const a = w * w * (to - v[0]) - 2 * w * v[1]; v[1] += a * dt; v[0] += v[1] * dt };   // critically damped spring
 function watch(t) {
@@ -178,7 +187,7 @@ function watch(t) {
   if (live && look.y < m.f - 4) {
     const dx = look.x - (m.a * C.NX + m.e), dy = look.y - (m.d * -(C.RISE + 130 * C.S) + m.f), reach = m.a * 330 * C.S;
     if (Math.abs(dx) > m.a * 45 * C.S) look.side = dx < 0 ? -1 : 1;                      // a little slack, so he does not flicker overhead
-    turn = look.side; neck = 26 * Math.tanh(dx / reach);
+    turn = look.side; neck = 30 * Math.tanh(dx / reach);
     const aim = Math.atan2(dy, Math.max(Math.abs(dx), 1)) * 180 / PI;                    // 0 is level, -90 is straight up
     head = turn * max(-54, min(24, aim - 14)) - neck;
   } else look.side = 1;
@@ -262,7 +271,7 @@ function render(t) {
     el.nk.setAttribute('y', top); el.nk.setAttribute('height', ROOT - top);
     if (!still.matches) watch(t);
     const [face] = look.turn, bend = look.neck[0] / up.length;
-    up.forEach((e, i) => { tf(e, `rotate(${LEAN[i] * nod * face + bend * (1.7 - 1.4 * i / (up.length - 1)) + look.head[0] * CURL[i]})`); show(e.firstElementChild, chain) });
+    up.forEach((e, i) => { tf(e, `rotate(${LEAN[i] * nod * face + bend * (1.9 - 1.8 * i / (up.length - 1)) + look.head[0] * CURL[i]})`); show(e.firstElementChild, chain) });
     tf(el.headUp, `rotate(${8 * nod * face + look.head[0] * .16}) scale(${Math.abs(face) < .06 ? .06 * (face < 0 ? -1 : 1) : face} 1)`);
     const q = t - P.tb - .13, v = q > 0 && q < 2 ? exp(-5 * q) * sin(9 * q) * ease(q / .12) : 0;
     tf(el.shades, `translate(0 ${-9 * v + 3 * nod}) rotate(${-3 * v + 2 * nod} 200 -170)`);
