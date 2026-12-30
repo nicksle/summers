@@ -16,9 +16,12 @@ html,body{height:100%}
 body{margin:0;color-scheme:light;background:var(--pool);color:var(--deep);font:500 17px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
 p{margin:0}
 a{color:inherit}
-button,.btn{font:800 16px/1 Archivo,Arial,sans-serif;font-stretch:115%;min-height:48px;padding:0 22px;border:0;border-radius:14px;background:var(--deep);color:var(--sun);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;transition:transform .2s cubic-bezier(.2,.8,.3,1)}
+button,.btn{font:800 16px/1 Archivo,Arial,sans-serif;font-stretch:115%;min-height:48px;padding:0 22px;border:0;border-radius:14px;background:var(--deep);color:var(--sun);display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;transition:transform .2s cubic-bezier(.2,.8,.3,1)}
 button:hover,.btn:hover{transform:translateY(-2px)}
 button:active,.btn:active{transform:translateY(1px)}
+/* the cursor: a pixel house key that points with its tip. The second line is the sharper copy for retina screens. */
+html{cursor:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2BAMAAAB+a3fuAAAAMFBMVEUAAAD//fAHJkq+yM0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACnt4QlAAAAEHRSTlMA////AAAAAAAAAAAAAAAAAByypgAAAJ5JREFUeNqtk8ENwyAMRR+095oNkPefCbEBTAA5EKVJmvQQ7Jux9PTAnxegn8pVee7r38zhY3FCy4ZM7RUnxUkyY3q80gug0fLuoeVL1edM0EH7edUZ5p3qFHNThTD6lueZq+r3WNI8c6c6KrQ8z8THcpjI83zu6hRREyZeLZjvU68t44RezTyPqgY7AnWyhdNm7yOlACSjfK6qBv9oAZENLIU9A6w+AAAAAElFTkSuQmCC) 7 3,auto;cursor:image-set(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2BAMAAAB+a3fuAAAAMFBMVEUAAAD//fAHJkq+yM0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACnt4QlAAAAEHRSTlMA////AAAAAAAAAAAAAAAAAByypgAAAJ5JREFUeNqtk8ENwyAMRR+095oNkPefCbEBTAA5EKVJmvQQ7Jux9PTAnxegn8pVee7r38zhY3FCy4ZM7RUnxUkyY3q80gug0fLuoeVL1edM0EH7edUZ5p3qFHNThTD6lueZq+r3WNI8c6c6KrQ8z8THcpjI83zu6hRREyZeLZjvU68t44RezTyPqgY7AnWyhdNm7yOlACSjfK6qBv9oAZENLIU9A6w+AAAAAElFTkSuQmCC) 1x,url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGwAAABsBAMAAAB9SEr+AAAAMFBMVEUAAAD//fAHJkq+yM0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACnt4QlAAAAEHRSTlMA////AAAAAAAAAAAAAAAAAByypgAAAK9JREFUeNrt18ENhDAQQ9EPogFaoP+a0gItcIh2xJIMcqI9rewr4vJk5GEBgAMKA1mZyj+/tlTGE3ZA9rRkK1kZgf3jWSw5K3nXE5tpyezrDkyxmZbsSj4wlWZaMpMcbaYlXyTbZkY5I8WSmmQXk2/YYklNUsS0pCIZtzo5piWbbNmDw9v9I8l3TEsOSd4x64iflpyVzJppSXFxYsHbS9LbPSrZxfQ9OSdZMf2Po+UCwgsh9Zp/asEAAAAASUVORK5CYII=) 2x) 7 3,auto}
+a,button,.btn{cursor:inherit}
 :focus-visible{outline:3px solid var(--deep);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
