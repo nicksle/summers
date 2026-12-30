@@ -150,15 +150,15 @@ for (const [name, c] of Object.entries(LOGOS)) {
     g.setAttribute('class', 'u'); rest.setAttribute('transform', `translate(0 ${-len})`); rest.append(...seat.childNodes); g.append(bone.cloneNode(), rest); seat.append(g);
   }
   first.closest('[data-k=bird]').firstElementChild.setAttribute('transform', `translate(0 ${seat0 + DEEP * len})`); c.CL += DEEP * len;
-  /* his head, seen from the side and from behind. He turns by looking away, instead of folding flat */
+  /* his head, seen from the side and from the front. Turning passes through the front view instead of folding flat */
   const headUp = c.el.headUp, side = headUp.firstElementChild, dy = Number(c.el.smudge.parentNode.getAttribute('transform').match(/ ([\d.-]+)\)/)[1]);
   side.children[0].insertAdjacentHTML('afterend', `<g transform="translate(0 ${dy})" clip-path="url(#head-clip-${name})"><path data-n="gloom" fill="#07264A" opacity="0" d="M300 -224C214 -236 158 -180 160 -92C172 -142 196 -186 300 -224Z"/></g>`);
-  const wrap = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g'), rear = wrap.cloneNode(); wrap.append(side); const fat = Number(side.getAttribute('transform').match(/scale\(([\d.]+)/)[1]), post = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  const wrap = svg.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g'), front = wrap.cloneNode(); wrap.append(side); const fat = Number(side.getAttribute('transform').match(/scale\(([\d.]+)/)[1]), post = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   post.setAttribute('d', 'M0 2V' + (dy - 74) * fat); post.setAttribute('stroke', '#FF5FA2'); post.setAttribute('stroke-width', 30); post.setAttribute('stroke-linecap', 'round');
-  headUp.append(post, wrap, rear);
-  rear.setAttribute('style', 'display:none');
-  rear.innerHTML = `<g transform="${side.getAttribute('transform')}"><g transform="translate(182 ${dy})"><g data-n="beak"><use href="#face-on"/></g><g data-n="specs"><g class="both"><path fill="#07264A" d="M-20 -20H20Q25 -20 24 -14L20 8Q17 18 8 18H-8Q-17 18 -20 8L-24 -14Q-25 -20 -20 -20Z"/><path d="M-10 8L-3 -10" stroke="#FFFDF0" stroke-width="9" stroke-linecap="round"/></g><g class="both" style="display:none"><circle r="22" fill="#07264A"/><circle r="16.5" fill="#FFE832"/><path d="M-7 6L0 -12" stroke="#FFFDF0" stroke-width="4" stroke-linecap="round"/></g><g class="both" style="display:none"><path fill="#FFFDF0" stroke="#FFFDF0" stroke-width="7" stroke-linejoin="round" d="M0 22.0C-31.0 3.0 -30.0 -21.0 -14.5 -21.0C-6.0 -21.0 -1.5 -16.0 0 -11.0C1.5 -16.0 6.0 -21.0 14.5 -21.0C30.0 -21.0 31.0 3.0 0 22.0Z"/><path fill="#07264A" transform="scale(.82)" d="M0 22.0C-31.0 3.0 -30.0 -21.0 -14.5 -21.0C-6.0 -21.0 -1.5 -16.0 0 -11.0C1.5 -16.0 6.0 -21.0 14.5 -21.0C30.0 -21.0 31.0 3.0 0 22.0Z"/></g><g class="both" style="display:none"><path fill="#FFE832" stroke="#FFE832" stroke-width="7" stroke-linejoin="round" d="M0.0 -25.0L8.2 -11.3L23.8 -7.7L13.3 4.3L14.7 20.2L0.0 14.0L-14.7 20.2L-13.3 4.3L-23.8 -7.7L-8.2 -11.3Z"/><path fill="#07264A" transform="scale(.68)" d="M0.0 -25.0L8.2 -11.3L23.8 -7.7L13.3 4.3L14.7 20.2L0.0 14.0L-14.7 20.2L-13.3 4.3L-23.8 -7.7L-8.2 -11.3Z"/></g><g class="both" style="display:none"><path fill="#07264A" stroke="#FFE832" stroke-width="6" d="M-17 -17Q0 -21 17 -17Q22 -14 20 -4Q14 21 0 21Q-14 21 -20 -4Q-22 -14 -17 -17Z"/><path d="M-8 8L-1 -10" stroke="#FFFDF0" stroke-width="5" stroke-linecap="round"/></g></g><g data-n="ball"><use href="#skull" fill="#FF5FA2"/><g clip-path="url(#skull-clip)"><path data-n="gloom2" fill="#07264A" fill-rule="evenodd" opacity=".2" d="M-300 -400H300V200H-300ZM-46 -166a46 62 0 1 0 92 0a46 62 0 1 0 -92 0Z"/><path data-n="arms" fill="none" stroke-width="10" stroke-linecap="round" d=""/></g></g><path data-n="stem" fill="none" stroke="#FF5FA2" stroke-width="${30 / fat}" stroke-linecap="round" d=""/></g></g>`;
-  c.turn = {wrap, rear, post, dy}; for (const e of headUp.querySelectorAll('[data-n]')) c.turn[e.dataset.n] = e;
+  headUp.append(post, wrap, front);
+  front.setAttribute('style', 'display:none');
+  front.innerHTML = `<g transform="${side.getAttribute('transform')}"><path data-n="stem" stroke="#FF5FA2" stroke-width="${30 / fat}" stroke-linecap="round" d=""/><g transform="translate(182 ${dy})"><g data-n="ball"><use href="#skull" fill="#FF5FA2"/><g clip-path="url(#skull-clip)"><path data-n="gloom2" fill="#07264A" fill-rule="evenodd" opacity=".2" d="M-300 -400H300V200H-300ZM-46 -166a46 62 0 1 0 92 0a46 62 0 1 0 -92 0Z"/></g></g><g data-n="beak"><use href="#face-on"/><path data-n="dab" fill="#FFFDF0" d="M-14 -80C-9 -88 9 -88 13 -80C14 -72 9 -70 7 -76C6 -64 0 -64 -1 -75C-4 -66 -10 -68 -9 -75C-13 -72 -16 -75 -14 -80Z"/></g><g data-n="specs"><g class="both"><path d="M-44 -12H44" stroke="#07264A" stroke-width="10" stroke-linecap="round"/><g transform="translate(-25 0)"><path fill="#07264A" d="M-20 -20H20Q25 -20 24 -14L20 8Q17 18 8 18H-8Q-17 18 -20 8L-24 -14Q-25 -20 -20 -20Z"/><path d="M-10 8L-3 -10" stroke="#FFFDF0" stroke-width="9" stroke-linecap="round"/></g><g transform="translate(25 0)"><path fill="#07264A" d="M-20 -20H20Q25 -20 24 -14L20 8Q17 18 8 18H-8Q-17 18 -20 8L-24 -14Q-25 -20 -20 -20Z"/><path d="M-10 8L-3 -10" stroke="#FFFDF0" stroke-width="9" stroke-linecap="round"/></g></g><g class="both" style="display:none"><path d="M-44 -6H44" stroke="#07264A" stroke-width="7" stroke-linecap="round"/><g transform="translate(-25 0)"><circle r="22" fill="#07264A"/><circle r="16.5" fill="#FFE832"/><path d="M-7 6L0 -12" stroke="#FFFDF0" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(25 0)"><circle r="22" fill="#07264A"/><circle r="16.5" fill="#FFE832"/><path d="M-7 6L0 -12" stroke="#FFFDF0" stroke-width="4" stroke-linecap="round"/></g></g><g class="both" style="display:none"><path d="M-44 -6H44" stroke="#FFFDF0" stroke-width="8" stroke-linecap="round"/><g transform="translate(-25 0)"><path fill="#FFFDF0" stroke="#FFFDF0" stroke-width="7" stroke-linejoin="round" d="M0 22.0C-31.0 3.0 -30.0 -21.0 -14.5 -21.0C-6.0 -21.0 -1.5 -16.0 0 -11.0C1.5 -16.0 6.0 -21.0 14.5 -21.0C30.0 -21.0 31.0 3.0 0 22.0Z"/><path fill="#07264A" transform="scale(.82)" d="M0 22.0C-31.0 3.0 -30.0 -21.0 -14.5 -21.0C-6.0 -21.0 -1.5 -16.0 0 -11.0C1.5 -16.0 6.0 -21.0 14.5 -21.0C30.0 -21.0 31.0 3.0 0 22.0Z"/></g><g transform="translate(25 0)"><path fill="#FFFDF0" stroke="#FFFDF0" stroke-width="7" stroke-linejoin="round" d="M0 22.0C-31.0 3.0 -30.0 -21.0 -14.5 -21.0C-6.0 -21.0 -1.5 -16.0 0 -11.0C1.5 -16.0 6.0 -21.0 14.5 -21.0C30.0 -21.0 31.0 3.0 0 22.0Z"/><path fill="#07264A" transform="scale(.82)" d="M0 22.0C-31.0 3.0 -30.0 -21.0 -14.5 -21.0C-6.0 -21.0 -1.5 -16.0 0 -11.0C1.5 -16.0 6.0 -21.0 14.5 -21.0C30.0 -21.0 31.0 3.0 0 22.0Z"/></g></g><g class="both" style="display:none"><path d="M-44 -4H44" stroke="#FFE832" stroke-width="7" stroke-linecap="round"/><g transform="translate(-25 0)"><path fill="#FFE832" stroke="#FFE832" stroke-width="7" stroke-linejoin="round" d="M0.0 -25.0L8.2 -11.3L23.8 -7.7L13.3 4.3L14.7 20.2L0.0 14.0L-14.7 20.2L-13.3 4.3L-23.8 -7.7L-8.2 -11.3Z"/><path fill="#07264A" transform="scale(.68)" d="M0.0 -25.0L8.2 -11.3L23.8 -7.7L13.3 4.3L14.7 20.2L0.0 14.0L-14.7 20.2L-13.3 4.3L-23.8 -7.7L-8.2 -11.3Z"/></g><g transform="translate(25 0)"><path fill="#FFE832" stroke="#FFE832" stroke-width="7" stroke-linejoin="round" d="M0.0 -25.0L8.2 -11.3L23.8 -7.7L13.3 4.3L14.7 20.2L0.0 14.0L-14.7 20.2L-13.3 4.3L-23.8 -7.7L-8.2 -11.3Z"/><path fill="#07264A" transform="scale(.68)" d="M0.0 -25.0L8.2 -11.3L23.8 -7.7L13.3 4.3L14.7 20.2L0.0 14.0L-14.7 20.2L-13.3 4.3L-23.8 -7.7L-8.2 -11.3Z"/></g></g><g class="both" style="display:none"><path d="M-44 -13H44" stroke="#FFE832" stroke-width="6" stroke-linecap="round"/><g transform="translate(-25 0)"><path fill="#07264A" stroke="#FFE832" stroke-width="6" d="M-17 -17Q0 -21 17 -17Q22 -14 20 -4Q14 21 0 21Q-14 21 -20 -4Q-22 -14 -17 -17Z"/><path d="M-8 8L-1 -10" stroke="#FFFDF0" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(25 0)"><path fill="#07264A" stroke="#FFE832" stroke-width="6" d="M-17 -17Q0 -21 17 -17Q22 -14 20 -4Q14 21 0 21Q-14 21 -20 -4Q-22 -14 -17 -17Z"/><path d="M-8 8L-1 -10" stroke="#FFFDF0" stroke-width="5" stroke-linecap="round"/></g></g></g></g></g>`;
+  c.turn = {wrap, front, post, dy}; for (const e of headUp.querySelectorAll('[data-n]')) c.turn[e.dataset.n] = e;
   c.up = all('.u'); c.dn = all('.d');
   /* one path per letter, so each can leave on its own (a hole stays with the letter around it) */
   const bits = [...c.el.word.querySelectorAll('path')].flatMap(e => e.getAttribute('d').match(/M[^M]+/g)).map(d => { return {d} });
@@ -244,7 +244,7 @@ const swap = {at: -1e9, pair: 0, smudge: true, due: false};
 const dive = t => { const q = t - swap.at; return q < 0 || q > 3 ? 0 : q < DOWN ? ease(q / DOWN) : q < DOWN + UNDER ? 1 : 1 - spring(q - DOWN - UNDER, .8, 10.5) };
 function wear(n, smudge) {
   swap.pair = n; swap.smudge = smudge;
-  for (const c of Object.values(LOGOS)) { const all = c.svg.querySelectorAll('.pair'); all.forEach((e, i) => e.style.display = i === n % all.length ? '' : 'none'); c.el.smudge.style.display = smudge ? '' : 'none'; c.svg.querySelectorAll('.both').forEach((e, i) => e.style.display = i === n % all.length ? '' : 'none') }
+  for (const c of Object.values(LOGOS)) { const all = c.svg.querySelectorAll('.pair'); all.forEach((e, i) => e.style.display = i === n % all.length ? '' : 'none'); c.el.smudge.style.display = c.turn.dab.style.display = smudge ? '' : 'none'; c.svg.querySelectorAll('.both').forEach((e, i) => e.style.display = i === n % all.length ? '' : 'none') }
 }
 function change() {
   if (!T || ride.p > .01) return;
@@ -253,21 +253,18 @@ function change() {
   swap.at = t; swap.due = true; look.at = -1e9; go();
 }
 
-/* face runs from 1 (looking right) through 0 (looking away) to -1 (left). Seen from behind, the skull and
-   neck cover his beak and lenses, the arms of his shades hook round behind his ears, and the shading rolls
-   to the trailing side. */
-const EDGE = .42, ARM = ['#07264A', '#07264A', '#FFFDF0', '#FFE832', '#FFE832'];     // the arms' color for each pair
+/* face runs from 1 (looking right) through 0 (at you) to -1 (left). Skull, shades and beak move by
+   different amounts, like points on a ball, and the shading rolls to whichever side faces away. */
+const EDGE = .5;
 function aboutFace(face) {
   const h = C.turn, a = Math.abs(face), dir = face < 0 ? -1 : 1, on = a < EDGE;
-  show(h.wrap, !on); show(h.rear, on); show(h.post, !on && a < .995);                           // the post keeps his neck its full width
-  const k = cl((a - EDGE) / (1 - EDGE)); tf(h.wrap, `scale(${dir * mix(.46, 1, k)} 1)`);           // also places his shadow, so it runs in both views
+  show(h.wrap, !on); show(h.front, on); show(h.post, !on && a < .995);                          // the post keeps his neck its full width
+  const k = cl((a - EDGE) / (1 - EDGE)); tf(h.wrap, `scale(${dir * mix(.54, 1, k)} 1)`);           // also places his shadow, so it runs in both views
   if (!on) { h.gloom.setAttribute('opacity', .26 * (1 - k * k)); tf(h.gloom, `translate(160 -224) scale(${1 + .5 * (1 - k)} 1) translate(-160 224)`); return }
-  const f = face / EDGE, b = Math.abs(f), c = 32 * f;
-  h.stem.setAttribute('d', `M0 ${-8 - h.dy}Q0 -84 ${c * .92} -112`); tf(h.ball, `translate(${c} 0)`); tf(h.gloom2, `translate(${17 * f} 0)`);
-  tf(h.beak, `translate(${46 * f} 0) rotate(${-13 * f} 0 -112) scale(${mix(.3, .85, b)} 1)`);
-  tf(h.specs, `translate(${c + dir * mix(22, 40, b)} -164) scale(${mix(.4, .62, b)} 1)`);
-  const arm = s => { const r = s * f, reach = r > 0 ? 9 + 48 * r : 9 + 30 * r, e = s * (49 - reach); return reach < 1 ? '' : `M${s * 56} -172L${e + s * 9} -168Q${e - s * 5} -165 ${e - s * 5} -151Q${e - s * 4} -138 ${e + s * 8} -140` };
-  h.arms.setAttribute('d', arm(1) + arm(-1)); h.arms.setAttribute('stroke', ARM[swap.pair % ARM.length]);
+  const f = face / EDGE;
+  h.stem.setAttribute('d', `M182 -40Q182 ${-90 + h.dy} ${182 + 38 * f} ${-140 + h.dy}`);
+  tf(h.ball, `translate(${38 * f} 0)`); tf(h.gloom2, `translate(${17 * f} 0)`);
+  tf(h.beak, `translate(${57 * f} 0) rotate(${-13 * f} 0 -112)`); tf(h.specs, `translate(${54 * f} -164) scale(${1 - .28 * Math.abs(f)} 1)`);
 }
 
 function render(t) {
