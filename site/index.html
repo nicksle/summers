@@ -22,6 +22,7 @@ button:active,.btn:active{transform:translateY(1px)}
 /* the cursor: a pixel house key that points with its tip. The second line is the sharper copy for retina screens. */
 html{cursor:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAMFBMVEUAAAD//fAHJkq+yM0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACnt4QlAAAAEHRSTlMA////AAAAAAAAAAAAAAAAAByypgAAAG5JREFUeNqFkDESg0AMAzekulJtSv3/TW4p9YUUgRkInFG9s5YMNscs/OXlIKohFgxxQ7wzPitDaRyVk+XqgLPl2hTAKkUANSGwtjWqCXFAbpr+Us2WTfJIYJBaYrc0BE4mHwPIGKA0a/cjNx/7AgvpGjBAPmpQAAAAAElFTkSuQmCC) 3 2,auto;cursor:image-set(url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAMFBMVEUAAAD//fAHJkq+yM0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACnt4QlAAAAEHRSTlMA////AAAAAAAAAAAAAAAAAByypgAAAG5JREFUeNqFkDESg0AMAzekulJtSv3/TW4p9YUUgRkInFG9s5YMNscs/OXlIKohFgxxQ7wzPitDaRyVk+XqgLPl2hTAKkUANSGwtjWqCXFAbpr+Us2WTfJIYJBaYrc0BE4mHwPIGKA0a/cjNx/7AgvpGjBAPmpQAAAAAElFTkSuQmCC) 1x,url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABABAMAAABYR2ztAAAAMFBMVEUAAAD//fAHJkq+yM0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACnt4QlAAAAEHRSTlMA////AAAAAAAAAAAAAAAAAByypgAAAINJREFUeNrFlLENgDAMBC+IBbKC95/JK3gFChIMgUCBZH+TxsXplP8CAiizLHzk/0ERDKhTjgCGFQQFrL0ZHkCo6NRFDEOnqFijyWB4cxHHcHXRo8EM7sJT0WCGZ4qYbp6T0ovhQCRnowaKox+W5OHuIsODu4jfB2+G/86Mbu4URG/UBtXyGvYtaZlqAAAAAElFTkSuQmCC) 2x) 3 2,auto}
 a,button,.btn{cursor:inherit}
+html.away{cursor:auto}.away :is(a[href],button){cursor:pointer}      /* the key is only for the hero: once he has ducked, the normal cursor is back */
 :focus-visible{outline:3px solid var(--deep);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -212,6 +213,7 @@ function leave() {
     show(l.e, k > .02); if (k > .02) tf(l.e, q ? `translate(${l.x} ${l.y}) rotate(${l.tilt * ease(q)}) scale(${k}) translate(${-l.x} ${-l.y})` : '');
     const under = q > .8; if (under !== l.in) { l.in = under; const m = C.el.word.getScreenCTM(); if (m) ride.plop(m.a * l.x + m.e, m.d * l.y + m.f, C.svg.getBoundingClientRect().width * .05) }
   }
+  root.classList.toggle('away', ride.p > .13);
   document.querySelector('.foot p').style.opacity = 1 - cl(ride.p / .12);
   const list = $('events'), e = still.matches ? ride.p : cl((ride.p - .78) / .17); list.classList.toggle('on', e > 0);
   [...list.querySelectorAll('header, li')].forEach((r, i, a) => { const k = out((e * (1 + .12 * a.length) - .12 * i) / 1); r.style.opacity = cl(k * 1.6); r.style.transform = k < 1 ? `translateY(${28 * (1 - k)}px)` : '' });
