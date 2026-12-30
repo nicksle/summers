@@ -227,18 +227,18 @@ function leave() {
   $('down').style.transform = ride.p > .6 ? 'rotate(180deg)' : ''; $('down').setAttribute('aria-label', ride.p > .6 ? 'Back to the logo' : 'See upcoming events');
 }
 
-/* Tap him and he ducks into the U, then pops back up in the next pair of shades. The first time, he
-   also loses the smudge on his beak, and it stays gone until the page is loaded again. */
+/* Tap him and he ducks into the U, then pops back up in the next pair of shades. The smudge on
+   his beak alternates: gone one time, back the next. */
 const DOWN = .34, UNDER = .14;                      // seconds to go down, and to change
-const swap = {at: -1e9, pair: 0, due: false};
+const swap = {at: -1e9, pair: 0, smudge: true, due: false};
 const dive = t => { const q = t - swap.at; return q < 0 || q > 3 ? 0 : q < DOWN ? ease(q / DOWN) : q < DOWN + UNDER ? 1 : 1 - spring(q - DOWN - UNDER, .8, 10.5) };
 function wear(n, smudge) {
-  swap.pair = n;
+  swap.pair = n; swap.smudge = smudge;
   for (const c of Object.values(LOGOS)) { const all = c.svg.querySelectorAll('.pair'); all.forEach((e, i) => e.style.display = i === n % all.length ? '' : 'none'); c.el.smudge.style.display = smudge ? '' : 'none' }
 }
 function change() {
   if (!T || ride.p > .01) return;
-  if (still.matches) { wear(swap.pair + 1, false); return }
+  if (still.matches) { wear(swap.pair + 1, !swap.smudge); return }
   const t = clock(performance.now()); if (t < T.tb + .8 || t < swap.at + DOWN + UNDER + .35) return;
   swap.at = t; swap.due = true; look.at = -1e9; go();
 }
@@ -249,7 +249,7 @@ function render(t) {
   const popped = t >= P.tb, drawing = t >= P.li && !popped;
   const settled = t > P.tb + 1.6;
   const down = dive(t), duck = ease(ride.p / .14), rise = spring(t - P.tb, .8, 10.5) * (1 - duck) * (1 - down);
-  if (swap.due && t > swap.at + DOWN + UNDER / 2) { swap.due = false; wear(swap.pair + 1, false) }
+  if (swap.due && t > swap.at + DOWN + UNDER / 2) { swap.due = false; wear(swap.pair + 1, !swap.smudge) }
   const nod = popped ? groove(t) * (1 - duck) * (1 - cl(down)) : 0;
 
   if (!settled || !render.done) {
@@ -350,7 +350,7 @@ const jump = () => { scrolled(); ride.p = ride.to; render(T.tb + 3) };          
 addEventListener('scroll', () => { if (T) still.matches ? jump() : go() }, {passive: true});
 $('down').onclick = () => scrollTo({top: ride.to > .6 ? 0 : 1e6, behavior: still.matches ? 'auto' : 'smooth'});
 phone.addEventListener('change', () => {          // rotated or resized across the breakpoint: swap to the other finished logo
-  C = LOGOS[phone.matches ? 'tall' : 'wide']; fit(); arrive(); render.done = false; T = plan(0); swap.at = -1e9; if (swap.due) { swap.due = false; wear(swap.pair + 1, false) }
+  C = LOGOS[phone.matches ? 'tall' : 'wide']; fit(); arrive(); render.done = false; T = plan(0); swap.at = -1e9; if (swap.due) { swap.due = false; wear(swap.pair + 1, !swap.smudge) }
   if (still.matches) render(T.tb + 3); else { t0 = null; shift = T.tb + 1; go() }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') skip() });
