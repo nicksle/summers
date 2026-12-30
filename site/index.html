@@ -5,6 +5,17 @@
 <title>SUMMERS</title>
 <meta name="description" content="SUMMERS. Trance, house and tech house from San Francisco.">
 <meta name="theme-color" content="#00DDFF">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- what shows when the link is shared. These need the full address: update all three if the site moves to its own domain -->
+<link rel="canonical" href="https://nicksle.github.io/summers/">
+<meta property="og:url" content="https://nicksle.github.io/summers/">
+<meta property="og:image" content="https://nicksle.github.io/summers/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The SUMMERS logo floating on a pixel pool, with a flamingo in sunglasses popping out of the U">
+<meta property="og:type" content="website"><meta property="og:site_name" content="SUMMERS">
+<meta property="og:title" content="SUMMERS"><meta property="og:description" content="Trance, house and tech house from San Francisco.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro')</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,7 +128,7 @@ html.away{cursor:auto}.away :is(a[href],button){cursor:pointer}      /* the key 
      2. he pulls up, the card stretches, the lines draw
      3. he pops out of the U and the site arrives around the logo
    ------------------------------------------------------------------ */
-const PLAY = 'always';      // 'always', or 'session' to show it once per visit
+const PLAY = 'session';     // 'always', or 'session' to show it once per visit
 const MIN_SWING = 1.35;     // seconds he swings even when the page is instant
 const MAX_WAIT = 8;         // never hold the page longer than this
 
