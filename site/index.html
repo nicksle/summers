@@ -135,7 +135,7 @@ html.away{cursor:auto}.away :is(a[href],button){cursor:pointer}      /* the key 
      2. he pulls up, the card stretches, the lines draw
      3. he pops out of the U and the site arrives around the logo
    ------------------------------------------------------------------ */
-const PLAY = 'session';     // 'always', or 'session' to show it once per visit
+const PLAY = 'always';      // 'always', or 'session' to show it once per visit
 const MIN_SWING = 1.35;     // seconds he swings even when the page is instant
 const MAX_WAIT = 8;         // never hold the page longer than this
 
@@ -246,8 +246,9 @@ const ride = {p: 0, to: 0, moving: false, plop: () => {}};
 const scrolled = () => { const e = document.querySelector('.ride'); ride.to = cl(scrollY / max(1, e.offsetHeight - innerHeight)); if (e.offsetHeight <= innerHeight + 2) ride.to = 0; if (still.matches) ride.to = ride.to < .5 ? 0 : 1 };
 function leave(t) {
   for (const l of C.letters) {
-    const q = cl((ride.p - l.st) / .1), k = (1 + .07 * bump(q / .5) - ease((q - .22) / .78)) * (l.dj ? spring(t - T.tb - (l.x < C.letters[0].x ? .2 : .3), .7, 11) : 1);     // DJ pops in on top of the S just after he does
-    show(l.e, k > .02); if (k > .02) tf(l.e, q || l.dj ? `translate(${l.x} ${l.y}) rotate(${l.tilt * ease(q)}) scale(${k}) translate(${-l.x} ${-l.y})` : '');
+    const q = cl((ride.p - l.st) / .1), k = 1 + .07 * bump(q / .5) - ease((q - .22) / .78);
+    show(l.e, k > .02); if (k > .02) tf(l.e, q ? `translate(${l.x} ${l.y}) rotate(${l.tilt * ease(q)}) scale(${k}) translate(${-l.x} ${-l.y})` : '');
+    if (l.dj) { l.o = ease((t - T.tb - .85) / .65); l.e.style.opacity = l.o }                     // DJ is not part of the intro: it fades in once he has popped up and settled
     const under = q > .8; if (under !== l.in) { l.in = under; const m = C.el.word.getScreenCTM(); if (m) ride.plop(m.a * l.x + m.e, m.d * l.y + m.f, C.svg.getBoundingClientRect().width * .05) }
   }
   root.classList.toggle('away', ride.p > .13);
@@ -633,7 +634,7 @@ function stamp(cols, rows, unit) {
   pen.lineCap = 'round';
   const away = c.el.pop.style.display === 'none';
   const window_ = c.window_ ??= new Path2D(c.mask);                      // his shadow goes through the same window as he does
-  for (const {e, p, w} of parts(c)) { const him = c.el.pop.contains(e); if (him) { pen.save(); if (place(c.el.cam)) pen.clip(window_) } if (e.style.display !== 'none' && !(away && c.el.pop.contains(e)) && place(e)) { if (w) { pen.lineWidth = w; pen.stroke(p) } else pen.fill(p, 'evenodd') } if (him) pen.restore() }
+  for (const {e, p, w} of parts(c)) { const him = c.el.pop.contains(e); if (him) { pen.save(); if (place(c.el.cam)) pen.clip(window_) } if (e.style.display !== 'none' && !(away && c.el.pop.contains(e)) && place(e)) { pen.globalAlpha = e.style.opacity === '' ? 1 : +e.style.opacity; if (w) { pen.lineWidth = w; pen.stroke(p) } else pen.fill(p, 'evenodd'); pen.globalAlpha = 1 } if (him) pen.restore() }
   if (c.el.pop.style.display !== 'none' && place(c.el.nk)) pen.fillRect(...['x', 'y', 'width', 'height'].map(k => +c.el.nk.getAttribute(k)));
   return c.svg.getBoundingClientRect().width;
 }
