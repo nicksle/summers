@@ -154,6 +154,10 @@ for (const [name, c] of Object.entries(LOGOS)) {
   const solo = bits.filter(b => !bits.some(o => inside(b, o)));
   c.el.word.replaceChildren();
   c.letters = solo.map((b, i) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('fill-rule', 'evenodd'); e.setAttribute('d', b.d + bits.filter(o => inside(o, b)).map(o => o.d).join('')); c.el.word.append(e); return {e, x: (b.X[0] + b.X[1]) / 2, y: (b.Y[0] + b.Y[1]) / 2, st: .1 + .19 * i / (solo.length - 1), tilt: i % 2 ? 9 : -9, in: false} });
+  /* a window for him: anywhere above the letters, but below their top edge only inside the U, so nothing shows under it or in the gaps beside it */
+  const [ul, ur] = solo[1].X, clip = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
+  c.mask = `M-9000 -9000H9000V0H${ur - 4}V${c.ROOT}H${ul + 4}V0H-9000Z`;
+  clip.id = 'burrow-' + name; clip.innerHTML = `<path d="${c.mask}"/>`; c.el.pop.before(clip); c.el.pop.setAttribute('clip-path', `url(#burrow-${name})`);
   c.lines = all('.ln').map(e => { const [x0, y0, x1, y1, st, du] = e.dataset.l.split(',').map(Number); const branch = x0 > 0 && x0 < c.W && y0 > 0 && y0 < c.H; return {e, n: hypot(x1 - x0, y1 - y0), st: st + (branch ? .06 : 0), du} });
   c.fils = all('.fl').map(e => { const [x, y, st] = e.dataset.f.split(',').map(Number); return {e, x, y, st} });
   c.bigs = all('.bg').map(e => ({e, b: e.dataset.b.split(',').map(Number)}));
@@ -554,7 +558,8 @@ function stamp(cols, rows, unit) {
   const place = e => { const m = e.getScreenCTM(); if (!m) return false; pen.setTransform(m.a / unit, m.b / unit, m.c / unit, m.d / unit, (m.e - box.left) / unit, (m.f - box.top) / unit); return true };
   pen.lineCap = 'round';
   const away = c.el.pop.style.display === 'none';
-  for (const {e, p, w} of parts(c)) if (e.style.display !== 'none' && !(away && c.el.pop.contains(e)) && place(e)) { if (w) { pen.lineWidth = w; pen.stroke(p) } else pen.fill(p, 'evenodd') }
+  const window_ = c.window_ ??= new Path2D(c.mask);                      // his shadow goes through the same window as he does
+  for (const {e, p, w} of parts(c)) { const him = c.el.pop.contains(e); if (him) { pen.save(); if (place(c.el.cam)) pen.clip(window_) } if (e.style.display !== 'none' && !(away && c.el.pop.contains(e)) && place(e)) { if (w) { pen.lineWidth = w; pen.stroke(p) } else pen.fill(p, 'evenodd') } if (him) pen.restore() }
   if (c.el.pop.style.display !== 'none' && place(c.el.nk)) pen.fillRect(...['x', 'y', 'width', 'height'].map(k => +c.el.nk.getAttribute(k)));
   return c.svg.getBoundingClientRect().width;
 }
