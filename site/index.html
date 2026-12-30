@@ -485,6 +485,10 @@ void main(){
   vec3 col=mix(POOL,DEEP,.75*smoothstep(.95,0.,deepY));                  // shallow at the top, deeper below
   vec2 g=abs(fract((floor_+G*.22/DEN)/.72)-.5)*.72;                     // floor tiles, bent by the waves
   if(max(g.x,g.y)>.36-px*Z/150.*.55)col=mix(col,vec3(0.,.55,.80),TILE*.75);
+  if(far>0.){                                                           // corner steps, top left: each one down is a little bluer, and the waves bend their edges
+    float w=min(half_.x,half_.y)*.215, st=length(P+G*w*.07-vec2(-half_.x,half_.y))/w;
+    if(st<3.){col=mix(col,LIGHT,.24*(3.-floor(st))); if(fract(st)>1.-px/s/w*1.15)col=vec3(0.,.62,.86);}
+  }
   float sun=texture2D(sunmap,at).r*8., hi=mix(2.9,1.1,sqrt(LIGHT_))*mix(1.,.82,far);    // sunlight, in steps
   if(sun>hi)col=mix(col,LIGHT,.42);
   if(sun>hi*1.4)col=mix(POOL,LIGHT,.95);
@@ -606,7 +610,7 @@ const ball = g => wedges(g, .5, [INK.pink, INK.towel, INK.sun], 6);
 function things(L, W, p, t) {                             // [x, y, angle, size, drawing]
   const {hx, hy} = L, u = Math.min(hx, hy) * .4, k = soft((p - .38) / .12), bob = (a, b) => Math.sin(t * a + b), list = [];
   if (k > .02) list.push(
-    [-hx * .4 + bob(.6, 1) * u * .1, -hy * .6 + bob(.45, 0) * u * .1, t * .08, u * k, ring],
+    [hx * .06 + bob(.6, 1) * u * .1, -hy * .56 + bob(.45, 0) * u * .1, t * .08, u * k, ring],
     [hx * .52 + bob(.5, 3) * u * .09, hy * .02 + bob(.4, 2) * u * .12, .55 + bob(.3, 1) * .14, u * 1.25 * k, lilo],
     [hx * .2 + bob(.7, 4) * u * .14, hy * .66 + bob(.55, 1) * u * .12, bob(.25, 0) * .8, u * .5 * k, ball]);
   const from = -(W / 2 + L.cx) - 24, tip = -hx + u * 1.15, w = u * .36;                      // the springboard comes in from off screen
