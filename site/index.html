@@ -246,9 +246,8 @@ const ride = {p: 0, to: 0, moving: false, plop: () => {}};
 const scrolled = () => { const e = document.querySelector('.ride'); ride.to = cl(scrollY / max(1, e.offsetHeight - innerHeight)); if (e.offsetHeight <= innerHeight + 2) ride.to = 0; if (still.matches) ride.to = ride.to < .5 ? 0 : 1 };
 function leave(t) {
   for (const l of C.letters) {
-    const q = cl((ride.p - l.st) / .1), k = 1 + .07 * bump(q / .5) - ease((q - .22) / .78);
-    show(l.e, k > .02); if (k > .02) tf(l.e, q ? `translate(${l.x} ${l.y}) rotate(${l.tilt * ease(q)}) scale(${k}) translate(${-l.x} ${-l.y})` : '');
-    if (l.dj) { l.o = ease((t - T.tb - .85) / .65); l.e.style.opacity = l.o }                     // DJ is not part of the intro: it fades in once he has popped up and settled
+    const q = cl((ride.p - l.st) / .1), k = (1 + .07 * bump(q / .5) - ease((q - .22) / .78)) * (l.dj ? spring(t - T.tb - (l.x < C.letters[0].x ? .5 : .6), .7, 11) : 1);     // D then J bounce in on top of the S, a beat after he pops up so they don't step on him
+    show(l.e, k > .02); if (k > .02) tf(l.e, q || l.dj ? `translate(${l.x} ${l.y}) rotate(${l.tilt * ease(q)}) scale(${k}) translate(${-l.x} ${-l.y})` : '');
     const under = q > .8; if (under !== l.in) { l.in = under; const m = C.el.word.getScreenCTM(); if (m) ride.plop(m.a * l.x + m.e, m.d * l.y + m.f, C.svg.getBoundingClientRect().width * .05) }
   }
   root.classList.toggle('away', ride.p > .13);
